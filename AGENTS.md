@@ -208,8 +208,9 @@ anything but a six-digit hex colour.
   or footer.
 - **A check enforces it.** `.github/workflows/no-ai-attribution.yml` runs
   `tools/check-attribution.py` on every pull request's title, description,
-  commit messages and added lines, from `main` so a pull request can't change
-  it. Run it before pushing:
+  commit messages and added lines. The script comes from `main`, so a pull
+  request can't change it; look twice at one that edits the workflow. Run it
+  before pushing:
   `git log origin/main..HEAD --format=%B | python tools/check-attribution.py`.
 
 ---

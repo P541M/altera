@@ -79,8 +79,11 @@ folder), then click the reload icon on Altera's card in `chrome://extensions`.
 
 ### Firefox
 
-Altera runs in Firefox 128 or later. It isn't listed on addons.mozilla.org
-yet; until it is, you can load it for one session:
+Install [Altera for CourseLink](https://addons.mozilla.org/firefox/addon/altera-for-courselink/)
+from Firefox Add-ons. It needs Firefox 128 or later, and Firefox keeps it up
+to date.
+
+To run it from source, for one session:
 
 1. Get the code (step 1 above) and build it with `python tools/package.py`.
 2. Open `about:debugging#/runtime/this-firefox` and click **Load Temporary
@@ -88,7 +91,7 @@ yet; until it is, you can load it for one session:
 3. Choose `dist/firefox/manifest.json`.
 4. Pin Altera from the puzzle-piece menu so its icon sits in the toolbar.
 
-Firefox removes a temporary add-on when it closes. Firefox also lets you turn
+Firefox removes a temporary add-on when it closes. Either way, it lets you turn
 off an add-on's access to a site in `about:addons`. If CourseLink access is
 off, Altera does nothing, and the popup says "Altera needs access to
 CourseLink" with an **Allow** button.
@@ -106,7 +109,10 @@ on CourseLink.
 | **Dark style** | Which dark theme you get: Graphite, a blue-leaning dark grey, or Black, the same on near-black. |
 | **Accent** | Link and button colour in the dark theme: Blue, Gryphon red, Gryphon gold, Violet, Mint, or Custom. Custom shows a hue slider and a hex field; a colour too dark to read on dark is lightened, and the popup says so. |
 | **Darken course files** | Also darkens the HTML pages instructors upload. Turn it off if one looks wrong. |
-| **Tidy homepage** | On by default. Folds the homepage's information widgets down to their titles. Click a title to open it; the ones you open stay open. |
+| **Fold side widgets** | On by default. Folds everything beside My Courses on the homepage down to its title. Click a title to open it (Announcements, whose title is a link, opens from its arrow); the ones you open stay open. |
+| **Hide course dates** | On by default. Leaves the term and end date off the homepage's course tiles. |
+| **Hide top links** | Off by default. Leaves out the bar under the homepage's header (ePortfolio, Locker, Self Registration, CourseLink Help). Course pages keep theirs, and on a phone the links stay in the menu. |
+| **Side widgets** | Which of the homepage's side widgets show at all. The list fills in the first time you open the homepage. |
 
 **Alt+Shift+D** switches between light and dark from any tab. You can rebind it
 at `chrome://extensions/shortcuts`, or in Firefox from the gear menu in
@@ -122,10 +128,13 @@ at `chrome://extensions/shortcuts`, or in Firefox from the gear menu in
   the PDF viewer and the sign-in page, at desktop and phone widths. Graphite
   follows CourseLink's own cool greys; Black puts the same theme on
   near-black. Any colour can be the accent.
-- **A tidier homepage.** The column beside My Courses is mostly notices that
-  never change (Student Wellness, Accessibility, the academic misconduct
-  policy, and so on). Altera folds them down to their titles, the way
-  CourseLink itself collapses a widget, and remembers the ones you open.
+- **A tidier homepage, as tidy as you like.** The column beside My Courses is
+  mostly notices that never change (Student Wellness, Accessibility, the
+  academic misconduct policy, and so on). Altera folds the column down to its
+  titles, the way CourseLink itself collapses a widget, and remembers the
+  ones you open. It also takes the term and end date off each course tile,
+  and lets you switch off the widgets you never want to see and the bar of
+  links under the header. Each is its own setting.
 - **No surprise sign-outs.** CourseLink ends a session after 3 idle hours.
   While a CourseLink tab is open, Altera makes the same request as CourseLink's
   own "Continue session" button every 5 minutes. It also stops the browser
@@ -167,8 +176,9 @@ Every decision follows from that:
    them.
 7. **Layout changes are CourseLink's own, and optional.** The theme only
    recolours. The one place Altera rearranges anything is the homepage
-   tidy-up, and it does that with CourseLink's own collapsed widget, behind a
-   setting that puts the page back exactly as CourseLink shipped it.
+   tidy-up, which folds widgets with CourseLink's own collapsed state or
+   leaves things out. Every part has a setting that puts the page back
+   exactly as CourseLink shipped it.
 8. **CourseLink's tools keep telling the truth.** What you write is read by
    people without Altera, on white. The HTML editor's colour picker and
    accessibility checker measure contrast from the colours they find, so
@@ -372,12 +382,13 @@ Places where the token swap alone wasn't enough, and what was done:
 | Checkbox ticks, radio dots, select chevrons, the required asterisk | Data-URI images with the dark text colour baked in: a ticked box looked empty | Brightspace keeps each in a variable; the variables are remapped to the same shapes in the icon colour |
 | Selected rows in selectable lists (the Roles filter in All courses) | A literal light blue inside the list item's shadow root, under a label in the light text colour | The accent tint, via the shadow sheet |
 | Menus in dropdowns (a course tile's "...", sort menus) | Menu items are filled with the base colour, a shade darker than the dropdown they open in; both are white in light mode | The menu's background variable points at the floating surface |
-| Dialogs that load a page in a frame (Add a File, the editor's Insert Stuff, Quicklink, Image and colour pickers, the Calendar's Print) | Two families of dialog shell, one still white; the framed page showed the page background, darker than the dialog; list rows carried a panel fill and a top rule meant for another list | Both shells on the floating surface; the framed page takes it too, on `<html>` as well as `<body>` (the body can be zero-height); plain list rows are left transparent as CourseLink has them |
+| Dialogs that load a page in a frame (Add a File, the editor's Insert Stuff, Quicklink, Image and colour pickers, the Calendar's Print) | Two families of dialog shell, one still white; the framed page showed the page background, darker than the dialog; list rows carried a panel fill and a top rule meant for another list; the close and resize glyphs and the rows' arrows are dark grey SVGs | Both shells on the floating surface; the framed page takes it too, on `<html>` as well as `<body>` (the body can be zero-height); plain list rows are left transparent as CourseLink has them; the glyphs are inverted like the other legacy icons |
 | The HTML editor's writing area | CourseLink passes its background colour to the text-colour picker, which previews and measures contrast against it, and the accessibility checker reads its colours too. Recoloured dark, both judged what you write against a page nobody else sees; tagging its inline colours would also have been saved into the post | Inverted like instructor files (the real colours stay white and dark), a little deeper to sit with the field around it; never tagged |
 | The editor's colour picker | The inline-colour tagging repainted the swatches (pastels and white came out dark) and the contrast preview | Left exactly as CourseLink draws it: the swatches are the colours on offer, and the preview is the colour on the page it will be read on |
 | The editor's own panels (Accessibility Checker, the toolbar over a table or image) | TinyMCE's stylesheet: white, black text, a fixed blue button, pale issue panels | Floating surface, the theme's buttons and fields; each result keeps its colour on a deep tint of the same hue |
 | The editor's Source Code view | A code editor in its own light colours, under class names generated per build | Inverted as one piece |
 | Notices that rise from the bottom of the page (the unsupported-browser notice) | A white panel with a literal grey edge and light grey heading bands | Floating surface, border-token edge, a raised band |
+| Quiz attempts | The chosen answer is a literal light blue under light text, so it couldn't be read; the attempt's frames sat a shade off the page around them; "Quiz Information", a link in light mode, got a button's fill | The accent tint for the chosen answer; the frames take the page background; the link is a link again |
 | Legacy tables with gridlines (Self Registration) | A mid-grey table colour showing between the cells as bright lines | Tagged like other inline colours, as a border colour |
 
 ### The popup
@@ -402,6 +413,8 @@ same palette as the page in dark mode.
   the hue wheel, and a hex field for an exact colour. Neither opens a system
   colour dialog, which can close an extension's popup in Firefox. If the
   colour had to be lightened, a line under them says so.
+- **Side widgets** opens to a switch for each widget on the homepage, with a
+  count on the closed row ("All shown", "3 hidden").
 - **Session status** is a 7px dot (green when active, amber when waiting,
   red on errors) next to a plain-language line ("Signed in · refreshed 2 min
   ago"). That line updates itself while the popup is open. If the browser has
@@ -441,11 +454,12 @@ src/
                         keep-alive alarm, shortcut, injection into open tabs
   shared/settings.js    Defaults and storage helpers (popup, worker and content scripts)
   content/
-    main-world.js       Page world: dark sheet for every shadow root, logo recolouring,
-                        hands keep-alive results to D2L's session manager
+    main-world.js       Page world: dark sheet for every shadow root, the rule that hides
+                        course dates, logo recolouring, hands keep-alive results to
+                        D2L's session manager
     theme.js            Isolated world: sets the theme attributes, recolours generated
                         stylesheets and inline styles
-    home.js             Top frame, homepage only: folds the information widgets
+    home.js             Top frame, homepage only: folds and hides the side widgets
     session.js          Top frame: calls CourseLink's session-extend endpoint
   styles/theme.css      The palettes and every page-level colour rule
   styles/home.css       The homepage tidy-up's few layout rules
@@ -498,7 +512,7 @@ own. Three more attributes sit alongside it:
 | --- | --- | --- |
 | `data-altera-style` | `graphite` or `black` | Black overrides the palette's surfaces and lines |
 | `data-altera-accent` | A preset's name, or `custom` | Swaps the accent variables; for `custom` they're set inline on `<html>` |
-| `data-altera-frame` | `editor`, or `dialog` for a page framed inside a dialog's page | Which surface a frame takes, where its address can't say |
+| `data-altera-frame` | `editor`, `dialog` for a page framed inside a dialog's page, or `page` for a quiz attempt's frames | Which surface a frame takes, where its own markup can't say |
 
 `data-altera-home` is separate: it scopes the [homepage tidy-up](#homepage-tidy-up),
 which is layout and applies in light mode too.
@@ -647,8 +661,10 @@ pattern, so it checks CourseLink's own page context (`data-global-context` on
 `<html>`): on the organisation homepage the org unit is the organisation
 itself.
 
-With **Tidy homepage** on, every widget except My Courses, Announcements and
-Web Tools is folded:
+`data-altera-home` on `<html>` lists the settings that are on (`fold`, `hide`,
+`dates`, `links`) and is absent when none are. My Courses is never folded or hidden.
+
+With **Fold side widgets** on, every other widget is folded:
 
 1. The widget gets `d2l-widget-collapsed`, and its content loses `expanded`:
    the class and attribute CourseLink sets when you choose "Collapse this
@@ -657,16 +673,33 @@ Web Tools is folded:
 2. The title's text moves into a `<button>` inside the heading, with
    `aria-expanded` and `aria-controls`, so it works from the keyboard and
    reads correctly to a screen reader. Clicking anywhere on the header row
-   toggles it.
+   toggles it. Announcements' title is a link to the Announcements tool, so
+   it stays one; there the button is the chevron beside it, named after the
+   title.
 3. `home.css` (scoped to `html[data-altera-home]`) hides the widget's
-   "Actions" menu, which held only Collapse and Expand, draws CourseLink's
-   chevron in its place, and closes the gap between folded widgets in a row
-   from 30px to 10px so they read as a list.
+   "Actions" menu, whose Collapse and Expand the title replaces, draws
+   CourseLink's chevron in its place, and closes the gap between folded
+   widgets in a row from 30px to 10px so they read as a list. (The rest of
+   Announcements' menu, RSS and Notifications, is on the page its title opens.)
+
+**Side widgets** hides the ones switched off in the popup. The popup can't
+see the page, so `home.js` leaves it the widgets' titles in
+`chrome.storage.local`; a widget the University adds later joins the list by
+itself, shown.
+
+**Hide course dates** takes the term and end date off the course tiles. They
+sit in each tile's shadow root, so the rule is a sheet of its own in
+`main-world.js`, adopted like the dark one and switched on by `dates` in the
+attribute.
+
+**Hide top links** leaves out the bar under the header
+(`d2l-labs-navigation-main-footer`). The same bar carries Content, Dropbox and
+Grades on course pages, so this holds on the organisation homepage only.
 
 Nothing is sent to CourseLink. Its own Collapse action saves to the server;
 Altera sets the same state in the page only, keeps the titles of the widgets
 you opened in CourseLink's `localStorage` (`altera.home`), and remembers how
-CourseLink rendered each widget so that turning the setting off puts every
+CourseLink rendered each widget so that turning a setting off puts every
 one back, with no reload.
 
 Widgets are folded in a `MutationObserver` callback as the page is parsed,
@@ -769,9 +802,13 @@ sequenceDiagram
 | `accent` | `"blue"` | Same |
 | `customAccent` | `"#ff9d66"` | Same. The colour as picked; the accent is derived from it each time. |
 | `darkContent` | `true` | Same |
-| `tidyHome` | `true` | Same |
+| `foldWidgets` | `true` | Same |
+| `hideCourseDates` | `true` | Same |
+| `hideTopLinks` | `false` | Same |
+| `hiddenWidgets` | `[]` | Same. The titles of the side widgets not shown. |
 | `keepAlive` | `true` | `chrome.storage.sync` |
 | opened homepage widgets | none | CourseLink's `localStorage` (`altera.home`): their titles |
+| `homeWidgets` | none | `chrome.storage.local`: the titles of the homepage's side widgets, recorded by `home.js` for the popup's list |
 | last ping result | n/a | `chrome.storage.local` |
 | `systemDark` | n/a | `chrome.storage.local`: the OS theme, recorded by CourseLink tabs and the popup, because the worker (which handles the shortcut) has no `matchMedia` |
 
@@ -865,8 +902,9 @@ pull request template walks through it:
   Settings and Print, the Locker's Upload and New Folder.
 - **Both dark styles**, on every page.
 - **The homepage tidy-up**: folded on load, opened by click and by keyboard,
-  remembered after a reload, restored to CourseLink's state when turned off,
-  absent on course homepages, at desktop and phone widths, in both themes.
+  remembered after a reload, each setting on its own and together, restored
+  to CourseLink's state when turned off, absent on course homepages, at
+  desktop and phone widths, in both themes.
 - **Phone widths** (390px), including the burger menu and the nav trays.
 - **Flicker**: page loads and theme switches were recorded frame by frame
   (Chrome DevTools screencast) and checked for any light frame.
@@ -900,7 +938,7 @@ pull request template walks through it:
   blue). The colour that's saved is the one you picked.
 - **A custom accent may not be the exact colour you chose.** One too dark to
   read on a dark page is lightened, keeping its hue.
-- **Tidy homepage** covers the main CourseLink homepage, not course
+- **The homepage settings** cover the main CourseLink homepage, not course
   homepages, and what you open is remembered per browser.
 - **Single sign-on** has its own limit. Keep-alive keeps the CourseLink session
   going, but if the University's sign-in itself expires you'll be asked to
@@ -916,9 +954,9 @@ images again (usually from the browser cache) to recolour them. There's no
 analytics and no remote code. The full policy is in [PRIVACY.md](PRIVACY.md).
 It stores:
 
-- your seven settings (`chrome.storage.sync`)
-- the last keep-alive result, and whether your system is in dark mode
-  (`chrome.storage.local`)
+- your ten settings (`chrome.storage.sync`)
+- the last keep-alive result, whether your system is in dark mode, and the
+  titles of the homepage's side widgets (`chrome.storage.local`)
 - in CourseLink's own `localStorage`: a copy of your settings and a few
   recoloured logos (300,000 characters at most), so pages render correctly on
   first paint, and the titles of the homepage widgets you've opened

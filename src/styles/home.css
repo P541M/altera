@@ -2,10 +2,12 @@
  * Altera homepage tidy-up: layout, not colour.
  *
  * Every rule is scoped to html[data-altera-home], which home.js sets only on
- * the organisation homepage while "Tidy homepage" is on, so it applies in
- * light and dark alike and nowhere else. The folded look is CourseLink's own:
- * home.js gives a widget the class and attribute CourseLink uses when you
- * collapse one yourself. These rules only turn its title into the control.
+ * the organisation homepage, to the homepage settings that are on ("fold",
+ * "hide", "dates", "links"), so they apply in light and dark alike and nowhere
+ * else. The folded look is CourseLink's own: home.js gives a widget the class and
+ * attribute CourseLink uses when you collapse one yourself. These rules only
+ * turn its title into the control. ("dates" is in main-world.js: the course
+ * tiles are in shadow roots.)
  */
 
 /* A row the height of CourseLink's own collapsible headers, whose "Actions"
@@ -38,6 +40,24 @@ html[data-altera-home] .d2l-homepage-header-wrapper:has([data-altera-toggle]:foc
   outline-offset: 4px;
 }
 
+/* A title that's a link (Announcements) keeps it, and the button is the
+   chevron beside it: empty, over the picture drawn below, with its own ring */
+html[data-altera-home] [data-altera-toggle]:empty {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border-radius: 4px;
+}
+html[data-altera-home] .d2l-homepage-header-wrapper:has([data-altera-toggle]:empty) {
+  outline: none;
+}
+html[data-altera-home] [data-altera-toggle]:empty:focus-visible {
+  outline: 2px solid var(--d2l-color-celestine);
+}
+
 /* CourseLink's chevron (the icon on its Actions menu), in the 50px the
    header keeps free beside the title, where that menu sat */
 html[data-altera-home] .d2l-widget[data-altera-widget] .d2l-homepage-header-wrapper {
@@ -67,6 +87,17 @@ html[data-altera-home] .d2l-widget[data-altera-widget="closed"] > .d2l-widget-co
 }
 
 /* Folded widgets in a row sit together as a list */
-html[data-altera-home] .d2l-widget[data-altera-widget="closed"] + .d2l-widget[data-altera-widget="closed"] {
+html[data-altera-home] .d2l-widget[data-altera-stacked] {
   margin-top: 10px;
+}
+
+/* The bar of links under the header. At phone widths CourseLink keeps them in
+   the burger menu instead, which stays. */
+html[data-altera-home~="links"] .d2l-navigation-s d2l-labs-navigation-main-footer {
+  display: none;
+}
+
+/* Widgets switched off in the popup */
+html[data-altera-home] .d2l-widget[data-altera-hidden] {
+  display: none;
 }

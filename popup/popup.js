@@ -5,6 +5,7 @@ const COURSELINK_ACCESS = { origins: ["https://courselink.uoguelph.ca/*"] };
 
 let settings = { ...ALTERA_DEFAULTS };
 let lastSession;
+let homeWidgets = []; // the homepage's side widgets, as home.js last saw them
 let hasAccess = true;
 // Changes made here that aren't in storage yet (see updateSoon)
 let unsaved = {};
@@ -14,7 +15,11 @@ alteraGetSettings().then((loaded) => {
   settings = loaded;
   render();
 });
-chrome.storage.local.get("session", ({ session }) => renderSession(session));
+chrome.storage.local.get(["session", "homeWidgets"], (local) => {
+  homeWidgets = local.homeWidgets ?? [];
+  renderSession(local.session);
+  renderWidgets();
+});
 // Firefox lets people take back CourseLink access in about:addons (and Chrome
 // can limit it to "on click"); without it Altera does nothing, so say so.
 const checkAccess = async () => {
@@ -44,6 +49,10 @@ chrome.tabs?.query({ active: true, currentWindow: true }, ([tab]) => {
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.session) renderSession(changes.session.newValue);
+  if (area === "local" && changes.homeWidgets) {
+    homeWidgets = changes.homeWidgets.newValue ?? [];
+    renderWidgets();
+  }
   if (area === "sync") {
     for (const [key, { newValue }] of Object.entries(changes)) {
       // An echo of an earlier write mustn't undo what's being dragged now.
@@ -91,7 +100,13 @@ function save() {
 
 $("keepAlive").addEventListener("change", (e) => update({ keepAlive: e.target.checked }));
 $("darkContent").addEventListener("change", (e) => update({ darkContent: e.target.checked }));
-$("tidyHome").addEventListener("change", (e) => update({ tidyHome: e.target.checked }));
+$("foldWidgets").addEventListener("change", (e) => update({ foldWidgets: e.target.checked }));
+$("hideCourseDates").addEventListener("change", (e) => update({ hideCourseDates: e.target.checked }));
+$("hideTopLinks").addEventListener("change", (e) => update({ hideTopLinks: e.target.checked }));
+$("widgetsList").addEventListener("change", (e) => {
+  const others = settings.hiddenWidgets.filter((title) => title !== e.target.value);
+  update({ hiddenWidgets: e.target.checked ? others : [...others, e.target.value] });
+});
 document.addEventListener("change", (e) => {
   if (["theme", "darkStyle", "accent"].includes(e.target.name)) update({ [e.target.name]: e.target.value });
 });
@@ -155,7 +170,10 @@ function render() {
   }
   $("keepAlive").checked = settings.keepAlive;
   $("darkContent").checked = settings.darkContent;
-  $("tidyHome").checked = settings.tidyHome;
+  $("foldWidgets").checked = settings.foldWidgets;
+  $("hideCourseDates").checked = settings.hideCourseDates;
+  $("hideTopLinks").checked = settings.hideTopLinks;
+  renderWidgets();
   $("accentName").textContent = ACCENT_NAMES[settings.accent] ?? "";
 
   // Dark style, accent and course files only apply in dark mode.
@@ -181,6 +199,28 @@ function render() {
   $("pingNow").hidden = !settings.keepAlive || !hasAccess;
   $("allowAccess").hidden = hasAccess;
   renderSession();
+}
+
+function renderWidgets() {
+  const list = $("widgetsList");
+  // Rebuilt only when the widgets change, so a switch keeps its focus.
+  if ([...list.querySelectorAll("input")].map((input) => input.value).join("\n") !== homeWidgets.join("\n")) {
+    list.replaceChildren(...homeWidgets.map((title) => {
+      const label = document.createElement("label");
+      const name = document.createElement("span");
+      const input = document.createElement("input");
+      name.textContent = label.title = title;
+      input.type = "checkbox";
+      input.className = "switch";
+      input.value = title;
+      label.append(name, input);
+      return label;
+    }));
+  }
+  for (const input of list.querySelectorAll("input")) input.checked = !settings.hiddenWidgets.includes(input.value);
+  const off = homeWidgets.filter((title) => settings.hiddenWidgets.includes(title)).length;
+  $("widgetsCount").textContent = off ? `${off} hidden` : homeWidgets.length ? "All shown" : "";
+  $("widgetsEmpty").hidden = homeWidgets.length > 0;
 }
 
 function renderSession(session = lastSession) {

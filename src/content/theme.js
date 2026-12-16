@@ -27,6 +27,10 @@
   // A page framed inside a dialog's own page (the Calendar's print preview)
   // sits on the dialog's surface, like the page around it.
   const isInDialog = inFrame("d2l-dialog-frame", 1) || inFrame("ddial_c_frame", 1);
+  // A quiz attempt is a page split into frames (header, question list,
+  // questions). They carry the same body class as homepage widget frames but
+  // are the page itself, so they sit on its background, not a widget's surface.
+  const isQuizFrame = path.startsWith("/d2l/lms/quizzing/user/attempt/");
   // CourseLink's PDF viewer (pdf.js) has its own colour variables.
   const isPdfViewer = path.includes("/pdfjs");
   const isTopFrame = window === window.top;
@@ -132,6 +136,7 @@
     else root.removeAttribute("data-altera-theme");
     if (isEditorFrame) root.setAttribute("data-altera-frame", "editor");
     else if (isInDialog) root.setAttribute("data-altera-frame", "dialog");
+    else if (isQuizFrame) root.setAttribute("data-altera-frame", "page");
     root.setAttribute("data-altera-style", settings.darkStyle);
     root.setAttribute("data-altera-accent", settings.accent);
 
@@ -151,8 +156,9 @@
   // alteraReadMirror in settings.js): the ones that decide the first paint.
   function writeMirror() {
     try {
-      const { theme, darkStyle, accent, customAccent, darkContent, tidyHome } = settings;
-      localStorage.setItem(ALTERA_MIRROR_KEY, JSON.stringify({ theme, darkStyle, accent, customAccent, darkContent, tidyHome }));
+      const { theme, darkStyle, accent, customAccent, darkContent, foldWidgets, hideCourseDates, hideTopLinks, hiddenWidgets } = settings;
+      const mirror = { theme, darkStyle, accent, customAccent, darkContent, foldWidgets, hideCourseDates, hideTopLinks, hiddenWidgets };
+      localStorage.setItem(ALTERA_MIRROR_KEY, JSON.stringify(mirror));
     } catch {
       // Storage blocked; we just lose the flash protection.
     }

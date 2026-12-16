@@ -44,7 +44,7 @@ Paste it as plain text, one line per paragraph.
 
 > A proper dark mode for the University of Guelph's CourseLink, in dark grey or true black. It covers everything from grades and quizzes to the calendar and the PDF viewer, and it's built to feel like part of CourseLink, with no banners or badges on the page.
 >
-> Altera also keeps you signed in while a CourseLink tab is open, so you're not logged out mid-assignment. On a shared computer, turn that off in the popup. It tidies the homepage too, folding the notices beside your courses down to their titles. Pick any accent colour or follow your system theme, and switch anytime with Alt+Shift+D.
+> Altera also keeps you signed in while a CourseLink tab is open, so you're not logged out mid-assignment. On a shared computer, turn that off in the popup. It tidies the homepage too: fold the column beside your courses down to its titles, hide the widgets and links you never use, and drop the dates from your course tiles, each with its own switch. Pick any accent colour or follow your system theme, and switch anytime with Alt+Shift+D.
 >
 > Altera collects nothing and only talks to CourseLink. It's open source at https://github.com/P541M/altera and isn't affiliated with the University of Guelph or D2L.
 
@@ -83,8 +83,8 @@ CourseLink session from timing out while you use it.
 
 | Permission | Justification |
 | --- | --- |
-| Host access to `courselink.uoguelph.ca` | Applies the dark theme to CourseLink pages, folds the homepage's information widgets and sends CourseLink's own session-extend request. Altera runs on no other site. |
-| `storage` | Remembers the user's seven settings and the result of the last keep-alive request. |
+| Host access to `courselink.uoguelph.ca` | Applies the dark theme to CourseLink pages, folds or hides the homepage's side widgets, leaves out the dates on its course tiles and the links under its header, and sends CourseLink's own session-extend request. Altera runs on no other site. |
+| `storage` | Remembers the user's ten settings, the result of the last keep-alive request and the titles of the homepage's widgets, which the popup lists. |
 | `alarms` | Runs the keep-alive request every 5 minutes. |
 | `scripting` | Applies Altera to CourseLink tabs that were already open when it was installed or updated, so they don't need reloading. |
 

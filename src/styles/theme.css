@@ -534,8 +534,9 @@ html[data-altera-theme="dark"][data-altera-frame="dialog"],
 html[data-altera-theme="dark"][data-altera-frame="dialog"] body {
   background-color: var(--alt-surface-float) !important;
 }
-html[data-altera-theme="dark"]:has(> body.dbd_frame),
-html[data-altera-theme="dark"] body.dbd_frame {
+/* (a quiz attempt's frames are the page itself, and keep its background) */
+html[data-altera-theme="dark"]:not([data-altera-frame="page"]):has(> body.dbd_frame),
+html[data-altera-theme="dark"]:not([data-altera-frame="page"]) body.dbd_frame {
   background-color: var(--alt-surface) !important;
 }
 html[data-altera-theme="dark"] body:is(.dbd_dialog, .d2l-dialog-document-body, .dbd_frame) :is(.d2l-page-main, .d2l-page-bg, .d2l-page-bg > div),
@@ -597,6 +598,23 @@ html[data-altera-theme="dark"] .d2l-accordion-content {
 html[data-altera-theme="dark"] .d2l-le-disc-post {
   background-color: var(--alt-surface) !important;
   border-color: var(--alt-border) !important;
+}
+
+/* ---------- Quizzes ---------- */
+
+/* The chosen answer: a literal light blue, a shade deeper under the pointer.
+   The -static variant is in a same-origin sheet, so layer 3 also flattens it
+   to the panel colour; the doubled class outranks that. */
+html[data-altera-theme="dark"] .d2l-rowshadeonhover-selected,
+html[data-altera-theme="dark"] .d2l-rowshadeonhover-selected-static.d2l-rowshadeonhover-selected-static {
+  background-color: var(--alt-accent-tint) !important;
+}
+/* "Quiz Information", under the question list: a button CourseLink strips to
+   a link. Outranks the legacy button fill below. */
+html[data-altera-theme="dark"] .openInfoDialogContainer button.d2l-button.d2l-button:not([primary]) {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: var(--alt-accent) !important;
 }
 
 /* ---------- Calendar ----------
@@ -882,19 +900,26 @@ html[data-altera-theme="dark"] img[src*="/glyphicons-"] {
    (#494c4e) baked in, out of reach of any colour rule: in a ::before
    (`content: url()`, the topic page's Download and Print buttons) or as a
    container's background (the "You have viewed this topic" check), or as a
-   plain <img> (the same check in the Content side panel). Inverting
-   with the hue turned back keeps any colour's hue and lands ferrite next to
-   --alt-icon. A container's text can't share the filter, so its own copy of
-   the icon is shrunk away and a ::before repaints it in the same place. */
+   plain <img> (the same check in the Content side panel). A framed dialog's
+   close and resize glyphs are the same fill in a data URI, and the arrows on
+   its list rows (Add a File) are backgrounds set by a generated class.
+   Inverting with the hue turned back keeps any colour's hue and lands ferrite
+   next to --alt-icon. A container's text can't share the filter, so its own
+   copy of the icon is shrunk away and a ::before repaints it in the same
+   place. */
 html[data-altera-theme="dark"] img[src*="/lib/bsi/"][src*="/images/tier"],
-html[data-altera-theme="dark"] .d2l-icon-custom::before {
+html[data-altera-theme="dark"] .d2l-icon-custom::before,
+html[data-altera-theme="dark"] .d2l-dialog-close > span,
+html[data-altera-theme="dark"] .d2l-dialog-resize {
   filter: invert(1) hue-rotate(180deg);
 }
-html[data-altera-theme="dark"] :is(.d2l-container-icon, .d2l-container-icon-inner) {
+html[data-altera-theme="dark"] :is(.d2l-container-icon, .d2l-container-icon-inner),
+html[data-altera-theme="dark"] .d2l-datalist-item-actionable.d2l-datalist-simpleitem > .d2l-datalist-item-content > div {
   position: relative;
   background-size: 0 0 !important;
 }
-html[data-altera-theme="dark"] :is(.d2l-container-icon, .d2l-container-icon-inner)::before {
+html[data-altera-theme="dark"] :is(.d2l-container-icon, .d2l-container-icon-inner)::before,
+html[data-altera-theme="dark"] .d2l-datalist-item-actionable.d2l-datalist-simpleitem > .d2l-datalist-item-content > div::before {
   content: "";
   position: absolute;
   inset: 0;

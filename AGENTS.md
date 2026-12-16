@@ -34,9 +34,9 @@ extension is involved?*
 | --- | --- | --- |
 | `src/styles/theme.css` | The palettes (`--alt-*`, both dark styles), Brightspace variable mapping, every page-level colour rule | Rules outside the theme attribute scope |
 | `src/styles/home.css` | The homepage tidy-up's layout rules | Colour, or rules outside `html[data-altera-home]` |
-| `src/content/main-world.js` | `SHADOW_CSS` (styles inside shadow roots), logo recolouring, the session hand-off to D2L | Reading extension storage (it runs in the page's world, with no `chrome.*`) |
+| `src/content/main-world.js` | `SHADOW_CSS` (dark styles inside shadow roots), `TILE_CSS` (the one homepage layout rule inside them), logo recolouring, the session hand-off to D2L | Reading extension storage (it runs in the page's world, with no `chrome.*`) |
 | `src/content/theme.js` | Setting `data-altera-theme`, `data-altera-style`, `data-altera-accent` and `data-altera-frame`, a custom accent's three colours, writing the settings mirror, remapping generated stylesheets, tagging inline styles | Static colour rules (those go in `theme.css`) |
-| `src/content/home.js` | Setting `data-altera-home`, folding and unfolding the homepage's widgets, remembering which are open | Requests to CourseLink (it changes the page only), or any page but the organisation homepage |
+| `src/content/home.js` | Setting `data-altera-home`, folding, unfolding and hiding the homepage's side widgets, remembering which are open, listing them for the popup | Requests to CourseLink (it changes the page only), or any page but the organisation homepage |
 | `src/content/session.js` | The keep-alive request | Any request other than CourseLink's session-extend endpoint |
 | `src/background.js` | The alarm, the shortcut, injection into open tabs, tab discard policy | DOM work or page requests (it asks a tab to do them) |
 | `src/shared/settings.js` | Defaults, storage helpers, reading the settings mirror and the custom-accent maths, shared by every context | Context-specific logic |
@@ -81,8 +81,11 @@ extension is involved?*
   style: it uses a token, and the token follows the style. (The one rule that
   does is the content filter, which has no token to follow.)
 - **Every layout rule is scoped under `html[data-altera-home]`**, in
-  `home.css`. That attribute is set only on the organisation homepage while
-  **Tidy homepage** is on, in light and dark alike.
+  `home.css`. That attribute is set only on the organisation homepage, to the
+  homepage settings that are on (`fold`, `hide`, `dates`, `links`), in light
+  and dark alike. The rule for course tiles can't be scoped from inside a
+  shadow root, so its sheet (`TILE_CSS`) is enabled only while the attribute
+  has `dates`.
 - Rules generated at runtime (`#altera-remap`) are scoped the same way, and
   `theme.js` skips any selector containing `data-altera` so it never
   processes its own output.
@@ -92,8 +95,9 @@ extension is involved?*
   `--alt-accent-hover` and `--alt-on-accent`. Storage keys in CourseLink's
   `localStorage` are namespaced `altera.*`.
 - The homepage tidy-up is the one place Altera adds an element (a `<button>`
-  round a widget's title, marked `data-altera-toggle`) and sets ARIA
-  (`aria-expanded`, `aria-controls`) and CourseLink's own
+  round a widget's title, or beside one that's a link, marked
+  `data-altera-toggle`) and sets ARIA (`aria-expanded`, `aria-controls`,
+  `aria-labelledby`) and CourseLink's own
   `d2l-widget-collapsed` class and `expanded` attribute. All of it is undone
   when the setting is turned off.
 - **Altera never writes into what someone is writing.** The HTML editor's
@@ -310,7 +314,10 @@ The popup is Altera's one branded surface.
 - **Controls apply instantly.** There's no Save button. A control that doesn't apply
   in the current theme is disabled and says why (`title`), never hidden. The
   hue slider and hex field belong to the Custom accent and show only while
-  it's the one selected.
+  it's the one selected. The side widgets' switches sit in a `<details>`,
+  closed by default.
+- **It fits without scrolling** (Chrome stops at 600px) with everything
+  closed. A control whose name says it all gets no hint line.
 - **No native pickers or dialogs.** They can close an extension popup in
   Firefox. The custom accent is a range input and a text field.
 - **Previews** are flat miniature CourseLink pages drawn with blocks, and
@@ -342,8 +349,12 @@ The popup is Altera's one branded surface.
 ## Part 3: Homepage
 
 The one place Altera changes layout. The column beside My Courses on the
-organisation homepage is mostly notices that never change; **Tidy homepage**
-(on by default) folds them down to their titles.
+organisation homepage is mostly notices that never change, and every course
+tile repeats its term and end date. Four settings, each independent: **Fold
+side widgets** and **Hide course dates** (both on by default), **Hide top
+links** (off by default, since it removes working links such as Self
+Registration), and **Side widgets**, which hides the ones someone switches off
+(none by default).
 
 - **CourseLink's own collapsed widget, nothing redrawn.** A folded widget
   gets the class and attribute CourseLink sets when you collapse one
@@ -354,15 +365,18 @@ organisation homepage is mostly notices that never change; **Tidy homepage**
   action, which saves to CourseLink's servers. What you open is remembered in
   CourseLink's `localStorage` (`altera.home`, a list of titles), and what
   CourseLink had saved comes back when the setting is turned off.
-- **The widgets people come for stay open and untouched**: My Courses,
-  Announcements and Web Tools (`KEEP_OPEN` in `home.js`). Anything else,
-  including a widget the University adds later, starts folded.
+- **My Courses stays open and untouched** (`MAIN_WIDGET` in `home.js`).
+  Everything beside it starts folded, including a widget the University adds
+  later. Nothing is hidden until someone hides it, the dates aside.
 - **Only the organisation homepage.** Course homepages share the address
-  pattern, and their widgets are the instructor's; `home.js` checks
-  CourseLink's own page context and leaves them alone.
+  pattern, their widgets are the instructor's, and their link bar holds
+  Content, Dropbox and Grades; `home.js` checks CourseLink's own page context
+  and leaves them alone.
 - **The title is a real button** inside its heading, with `aria-expanded` and
-  `aria-controls`. The widget's own "Actions" menu held only Collapse and
-  Expand, so it's hidden while the title does that job.
+  `aria-controls`. A title that's a link (Announcements) keeps going where it
+  goes, and the button is the chevron beside it. The widget's own "Actions"
+  menu is hidden while the button does its job; what else Announcements' menu
+  holds is on the page its title opens.
 - **Folded before the first paint.** Widgets are folded in the
   `MutationObserver` callback as the page is parsed, like every other change
   Altera makes; none is ever painted open and then closed.
@@ -398,7 +412,7 @@ A change is done when all of these pass:
    touches on CourseLink:
    - dark theme, in both dark styles, with each surface the element can sit on
    - light theme, which must be pixel-identical to CourseLink without Altera
-     (with **Tidy homepage** off, on the homepage)
+     (with the homepage settings off, on the homepage)
    - 390px width, including the burger menu if navigation is involved
    - every menu, dropdown, dialog, tab and hover state on the page, not just
      its resting state, and every view a tool offers (the Calendar's Day,
@@ -423,9 +437,11 @@ A change is done when all of these pass:
 7. No flash: navigate to the page and switch themes. No frame should show
    light colours.
 8. For the homepage: folded on load with no jump, each title opens and
-   closes by click and by keyboard, the choice survives a reload, and
-   turning **Tidy homepage** off restores every widget to CourseLink's own
-   state with no `data-altera-*` left in the page.
+   closes by click and by keyboard (Announcements from its chevron, with its
+   title still a link), the choice survives a reload, each setting works
+   without the others, the first widget shown lines up with My Courses
+   whichever are hidden, and turning them all off restores every widget to
+   CourseLink's own state with no `data-altera-*` left in the widgets.
 9. Testing never submits, posts, sends, saves or starts anything on
    CourseLink (no quiz attempts, no Dropbox submissions, no messages). Open
    and close only. Close a dialog with its own Cancel, never a button on the

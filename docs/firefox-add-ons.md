@@ -1,9 +1,8 @@
 # Firefox Add-ons
 
 Everything needed to publish Altera on addons.mozilla.org (AMO) from the
-[Developer Hub](https://addons.mozilla.org/developers/). Altera isn't listed
-yet. Until it is, people can load the Firefox build temporarily, as the README's
-Install section describes.
+[Developer Hub](https://addons.mozilla.org/developers/). Altera is live at
+[Altera for CourseLink](https://addons.mozilla.org/firefox/addon/altera-for-courselink/).
 
 ## What's different from Chrome
 
@@ -28,7 +27,7 @@ Install section describes.
 
 ## Releasing a version
 
-The same steps for the first upload and every update after it:
+The same steps for every update:
 
 1. Merge the changes into `main` and pull.
 2. Raise `version` in `manifest.json`. AMO, like the Chrome Web Store, rejects
@@ -45,10 +44,10 @@ The same steps for the first upload and every update after it:
    and works on CourseLink. That's exactly what users will get. Remove it
    again afterwards: while Firefox has the zip loaded, Windows won't let the
    next build overwrite it.
-6. In the Developer Hub, choose **Submit a New Add-on** (the first time) or
-   **Upload New Version**. Pick **On this site** to list it on AMO, then
-   upload the zip. AMO validates it straight away; fix anything it flags as
-   an error before going on.
+6. In the Developer Hub, open Altera and choose **Upload New Version** (never
+   **Submit a New Add-on**: that would be a second add-on). Pick **On this
+   site** if asked, then upload the zip. AMO validates it straight away; fix
+   anything it flags as an error before going on.
 7. When asked whether the add-on needs source code to review, answer **No**.
    The zip is the source, with nothing minified, bundled or generated.
 8. Paste the release notes and the reviewer notes below, then submit. Listed
@@ -85,11 +84,11 @@ with anything personal blurred or cropped.
 
 ## Notes to reviewers
 
-> Altera themes the University of Guelph's CourseLink (D2L Brightspace) in dark mode, folds the information widgets on its homepage, and keeps the CourseLink session from timing out. It runs only on https://courselink.uoguelph.ca/*.
+> Altera themes the University of Guelph's CourseLink (D2L Brightspace) in dark mode, tidies its homepage (folding or hiding the side widgets, the dates on course tiles and the links under the header), and keeps the CourseLink session from timing out. It runs only on https://courselink.uoguelph.ca/*.
 >
 > - main-world.js runs in the page's world because it styles CourseLink's shadow roots and passes keep-alive results to CourseLink's own session manager. It reads no extension storage.
 > - session.js sends POST /d2l/lp/auth/session/extend, the same request as CourseLink's "Continue session" button, with the anti-forgery token CourseLink keeps in localStorage. The token is never stored or sent anywhere else.
-> - home.js folds widgets on the homepage by changing the page only; it makes no requests.
+> - home.js folds and hides widgets on the homepage by changing the page only; it makes no requests. It keeps the widgets' titles in extension storage so the popup can list them.
 > - The only other requests are for CourseLink's own logo images, loaded again to recolour their lettering.
 > - No analytics, no remote code, no third-party requests.
 >

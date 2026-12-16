@@ -7,7 +7,7 @@ is live at
 
 ## Releasing a version
 
-The same steps for the first upload and every update after it:
+The same steps for every update:
 
 1. Merge the changes into `main` and pull.
 2. Raise `version` in `manifest.json` (for example `2.0.0` → `2.0.1`). The
@@ -23,7 +23,8 @@ The same steps for the first upload and every update after it:
    unpacked** and check it works. That's exactly what users will get.
 6. Upload the zip in the dashboard and submit it for review. Review usually
    takes from a few hours to a few days; once it passes, Chrome updates
-   everyone automatically.
+   everyone automatically. Check that the store page shows the new version:
+   2.1.0 never went live, and people stayed on 2.0.0 without anyone noticing.
 7. Submit the Firefox zip too ([firefox-add-ons.md](firefox-add-ons.md)),
    then tag the release (`git tag v2.0.1 && git push --tags`) and attach both
    zips to a GitHub release, for people who install by hand.
@@ -76,17 +77,17 @@ on the dark surface colour, `#151920`.
 ## Privacy practices tab
 
 **Single purpose:** Altera improves how the University of Guelph's CourseLink
-looks and behaves: a dark theme, a tidier homepage, and keeping the
+looks and behaves: it adds a dark theme, tidies the homepage, and keeps the
 CourseLink session from timing out while you use it.
 
 **Permission justifications:**
 
 | Permission | Justification |
 | --- | --- |
-| Host access to `courselink.uoguelph.ca` | Applies the dark theme to CourseLink pages, folds or hides the homepage's side widgets, leaves out the dates on its course tiles and the links under its header, and sends CourseLink's own session-extend request. Altera runs on no other site. |
-| `storage` | Remembers the user's ten settings, the result of the last keep-alive request and the titles of the homepage's widgets, which the popup lists. |
-| `alarms` | Runs the keep-alive request every 5 minutes. |
-| `scripting` | Applies Altera to CourseLink tabs that were already open when it was installed or updated, so they don't need reloading. |
+| Host access to `courselink.uoguelph.ca` | Altera runs only on https://courselink.uoguelph.ca/*. It needs access there to apply the dark theme to CourseLink's pages and frames (including its PDF viewer), to fold or hide the side widgets, course dates and top links on the homepage, and to send CourseLink's own session-extend request, the same request CourseLink's "Continue session" button makes. It requests access to no other site. |
+| `storage` | Saves the user's ten settings (theme, dark style, accent colour, custom accent colour, whether to darken instructor-uploaded pages, whether to fold the homepage's side widgets, hide course dates or hide the top links, which side widgets are hidden, and whether to stay signed in), the titles of the homepage's widgets so the popup can list them, the time and result of the last keep-alive request so the popup can show the session status, and whether the computer is in dark mode so the keyboard shortcut knows what "System" means. Altera doesn't send any of it anywhere; settings sync only through the user's own browser account. |
+| `alarms` | Runs the keep-alive every 5 minutes. The alarm asks an open CourseLink tab to send CourseLink's own session-extend request, so the user isn't signed out after 3 idle hours. A Manifest V3 service worker can't run on a schedule without an alarm. |
+| `scripting` | When Altera is installed or updated, it applies itself to CourseLink tabs that are already open, so the user doesn't have to reload them. It only injects its own packaged files, and only into courselink.uoguelph.ca tabs. |
 
 **Remote code:** No. Everything Altera runs is in the package.
 
@@ -100,8 +101,5 @@ unrelated purposes, not used for creditworthiness).
 
 ## Distribution
 
-- **Visibility:** consider **Unlisted** first. Only people with the link can
-  install it, which is a good way to let a few classmates try it before
-  making it public.
 - **Regions:** all regions is fine, but students are in Canada.
 - **Support URL:** https://github.com/P541M/altera/issues

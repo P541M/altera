@@ -8,7 +8,7 @@
 
 <p align="center">
   A Chrome and Firefox extension for the University of Guelph's CourseLink.<br />
-  It's built to feel like part of CourseLink: no banners, badges or extra buttons on the page.
+  It's built to feel like part of CourseLink: no banners or badges on the page.
 </p>
 
 ---
@@ -98,8 +98,8 @@ CourseLink" with an **Allow** button.
 
 ## Using Altera
 
-Every setting lives in the toolbar popup. Altera puts no controls of its own
-on CourseLink.
+Every setting lives in the toolbar popup. The only control Altera adds to
+CourseLink is the one that opens and closes a folded homepage widget.
 
 | Control | What it does |
 | --- | --- |
@@ -913,7 +913,9 @@ pull request template walks through it:
   compared with Chrome element by element (backgrounds, text, borders,
   gradients and shadows, through shadow roots and frames), plus the popup,
   the shortcut, keep-alive and turning CourseLink access off and on.
-- Nothing is ever submitted, posted, sent or started during testing.
+- Nothing is ever submitted, posted, sent or started during testing. That
+  rules out opening a live quiz attempt, so attempts are checked on saved
+  copies of the page with CourseLink's current stylesheets.
 
 ---
 
@@ -930,6 +932,8 @@ pull request template walks through it:
 - **External tools and embeds** (publisher tools, H5P activities, video
   players and other sites shown inside a frame) are other websites and keep
   their own look.
+- **Respondus LockDown Browser** is a separate browser that doesn't run
+  extensions, so quizzes that require it keep CourseLink's own look.
 - **Instructor files** are darkened by inversion, which is right for text but
   can shift colours in diagrams drawn with CSS. Images and video are flipped
   back. Turn off **Darken course files** for a page that looks wrong.

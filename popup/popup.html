@@ -96,12 +96,28 @@
     <section class="section" aria-labelledby="homeTitle">
       <h2 id="homeTitle">Homepage</h2>
       <label class="row">
-        <span class="row-text">
-          <span class="row-title">Tidy homepage</span>
-          <span class="row-hint">Folds the information widgets down to their titles</span>
-        </span>
-        <input type="checkbox" class="switch" id="tidyHome" />
+        <span class="row-title">Fold side widgets</span>
+        <input type="checkbox" class="switch" id="foldWidgets" />
       </label>
+      <label class="row">
+        <span class="row-title">Hide course dates</span>
+        <input type="checkbox" class="switch" id="hideCourseDates" />
+      </label>
+      <label class="row" title="ePortfolio, Locker, Self Registration and CourseLink Help">
+        <span class="row-title">Hide top links</span>
+        <input type="checkbox" class="switch" id="hideTopLinks" />
+      </label>
+      <details class="widgets">
+        <summary>
+          <span class="row-title">Side widgets</span>
+          <span class="widgets-count" id="widgetsCount"></span>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M4 6.25 8 10l4-3.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </summary>
+        <div id="widgetsList" role="group" aria-label="Side widgets to show"></div>
+        <p class="widgets-empty" id="widgetsEmpty">Open the CourseLink homepage once to list them here</p>
+      </details>
     </section>
 
     <footer class="footer">

@@ -8,7 +8,10 @@ const ALTERA_DEFAULTS = Object.freeze({
   accent: "blue", // "blue" | "gryphon" | "gold" | "violet" | "mint" | "custom"
   customAccent: "#ff9d66", // the colour behind "custom", as picked (see alteraCustomAccent)
   darkContent: true, // also darken instructor-authored course content
-  tidyHome: true, // fold the homepage's information widgets down to their titles
+  foldWidgets: true, // fold the homepage's side widgets down to their titles
+  hideCourseDates: true, // leave the term and end date off the homepage's course tiles
+  hideTopLinks: false, // leave the bar of links under the homepage's header out
+  hiddenWidgets: Object.freeze([]), // titles of the side widgets not to show at all
   keepAlive: true, // keep the CourseLink session from timing out
 });
 

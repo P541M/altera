@@ -7,7 +7,9 @@
 // 2. Wordmark logos. The CourseLink and University of Guelph logos are
 //    black text beside a coloured graphic. We recolour just the text pixels
 //    and leave the crest exactly as designed.
-// 3. Session hand-off. session.js (isolated world) can call the extend
+// 3. Course tiles. The homepage's "Hide course dates" is one layout rule that
+//    has to live in the tiles' shadow roots, switched by data-altera-home.
+// 4. Session hand-off. session.js (isolated world) can call the extend
 //    endpoint but can't reach D2L's session manager; we relay its result.
 
 (() => {
@@ -230,14 +232,26 @@
     [data-altera-fg="dark"] { color: var(--alt-text) !important; }
   `;
 
+  // The term ("2026 Fall") has no class of its own; the line like it that does
+  // is the course code, for schools that show one.
+  const TILE_CSS = `
+    d2l-card-content-meta > .d2l-body-small:not(:has(.d2l-organization-code)),
+    d2l-card-content-meta > .d2l-organization-date {
+      display: none !important;
+    }
+  `;
+
   const sheet = new CSSStyleSheet();
+  const tileSheet = new CSSStyleSheet();
   // Recoloured logos live in their own sheet, adopted by the document as well
   // as every shadow root (the sign-in page logos aren't in a component).
   const logoSheet = new CSSStyleSheet();
-  const ours = [sheet, logoSheet];
+  const ours = [sheet, tileSheet, logoSheet];
   sheet.replaceSync(SHADOW_CSS);
   sheet.disabled = true; // until theme.js turns dark mode on (see bottom)
   logoSheet.disabled = true;
+  tileSheet.replaceSync(TILE_CSS);
+  tileSheet.disabled = true; // until home.js asks for it
 
   // Keep our sheet last in every shadow root's adoptedStyleSheets, even when a
   // component (Lit does this) replaces the list after attaching its root.
@@ -482,7 +496,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Follow the theme attribute that theme.js sets on <html>.
+  // Follow the attributes that theme.js and home.js set on <html>.
 
   const root = document.documentElement;
   const sync = () => {
@@ -497,6 +511,12 @@
     attributes: true,
     attributeFilter: ["data-altera-theme"],
   });
+
+  const syncTiles = () => {
+    tileSheet.disabled = !root.getAttribute("data-altera-home")?.split(" ").includes("dates");
+  };
+  syncTiles();
+  new MutationObserver(syncTiles).observe(root, { attributes: true, attributeFilter: ["data-altera-home"] });
 
   // d2l-tabs copies the colour behind it into an inline custom property when
   // it connects (unless it's white), and its scroll arrows fade into that
